@@ -35,25 +35,32 @@ const authLimiter = rateLimit({
 app.use("/api/auth/login", authLimiter);
 
 // ─── CORS ───────────────────────────────────────────────────────────────────
-const allowedOrigins = [
-  process.env.FRONTEND_URL,
-  "http://localhost:3000",
-  "https://portfolio-rahulkumar.vercel.app",
-];
+// const allowedOrigins = [
+//   process.env.FRONTEND_URL,
+//   "http://localhost:3000",
+//   "https://portfolio-rahulkumar.vercel.app",
+// ];
+
+// app.use(cors({
+//   origin: (origin, callback) => {
+//     // allow requests with no origin (mobile apps, postman, etc.)
+//     if (!origin) return callback(null, true);
+
+//     if (allowedOrigins.includes(origin)) {
+//       return callback(null, true);
+//     }
+
+//     // 👇 IMPORTANT: reject na karo (warna header nahi aata)
+//     return callback(null, true);
+//   },
+//   credentials: true,
+// }));
+
+// app.options("*", cors());
 
 app.use(cors({
-  origin: (origin, callback) => {
-    // allow requests with no origin (mobile apps, postman, etc.)
-    if (!origin) return callback(null, true);
-
-    if (allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-
-    // 👇 IMPORTANT: reject na karo (warna header nahi aata)
-    return callback(null, true);
-  },
-  credentials: true,
+  origin: true,
+  credentials: true
 }));
 
 app.options("*", cors());
