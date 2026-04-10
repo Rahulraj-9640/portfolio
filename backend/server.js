@@ -38,23 +38,23 @@ app.use("/api/auth/login", authLimiter);
 const allowedOrigins = [
   process.env.FRONTEND_URL,
   "http://localhost:3000",
-  "https://rahulkumar.dev",
-  "https://www.rahulkumar.dev",
   "https://portfolio-rahulkumar.vercel.app",
 ];
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error("Not allowed by CORS"));
-      }
-    },
-    credentials: true,
-  }),
-);
+app.use(cors({
+  origin: (origin, callback) => {
+    // allow requests with no origin (mobile apps, postman, etc.)
+    if (!origin) return callback(null, true);
+
+    if (allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    // 👇 IMPORTANT: reject na karo (warna header nahi aata)
+    return callback(null, true);
+  },
+  credentials: true,
+}));
 
 app.options("*", cors());
 
