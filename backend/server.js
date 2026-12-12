@@ -6,6 +6,12 @@ const morgan = require("morgan");
 const rateLimit = require("express-rate-limit");
 require("dotenv").config();
 
+// Optional: use specific DNS servers (e.g. DNS_SERVERS=8.8.8.8,1.1.1.1) when the
+// local resolver can't answer SRV lookups needed by mongodb+srv:// URIs.
+if (process.env.DNS_SERVERS) {
+  require("dns").setServers(process.env.DNS_SERVERS.split(",").map((s) => s.trim()));
+}
+
 const app = express();
 
 // ─── Security Middleware ────────────────────────────────────────────────────
