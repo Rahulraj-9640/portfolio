@@ -1,62 +1,34 @@
-import { FaGithub, FaLinkedin, FaTwitter, FaHeart } from 'react-icons/fa';
+import { FaGithub, FaLinkedin, FaTwitter } from 'react-icons/fa';
 import { SiLeetcode } from 'react-icons/si';
 
 const SOCIAL_LINKS = [
-  { icon: FaGithub,   href: 'https://github.com/Rahulraj-9640/',          label: 'GitHub' },
-  { icon: FaLinkedin, href: 'https://www.linkedin.com/in/rahul-ece/',     label: 'LinkedIn' },
-  { icon: FaTwitter,  href: 'https://x.com/RahulMa58591269',         label: 'Twitter' },
-  { icon: SiLeetcode, href: 'https://leetcode.com/u/rahulraj-9640/',        label: 'LeetCode' },
+  { icon: FaGithub,   href: 'https://github.com/Rahulraj-9640/',      label: 'GitHub' },
+  { icon: FaLinkedin, href: 'https://www.linkedin.com/in/rahul-ece/', label: 'LinkedIn' },
+  { icon: FaTwitter,  href: 'https://x.com/RahulMa58591269',          label: 'X / Twitter' },
+  { icon: SiLeetcode, href: 'https://leetcode.com/u/rahulraj-9640/',  label: 'LeetCode' },
 ];
 
 export default function Footer() {
   return (
-    <footer className="bg-gray-950 text-gray-400 py-12 px-4">
-      <div className="container-custom">
-        <div className="flex flex-col items-center gap-6">
-          {/* Logo */}
-          <div className="text-2xl font-bold">
-            <span className="gradient-text">Rahul</span>
-            <span className="text-white">Kumar</span>
-          </div>
-
-          {/* Nav links */}
-          <nav className="flex flex-wrap justify-center gap-6 text-sm">
-            {['Home','About','Skills','Projects','Experience','Blog','Contact'].map(item => (
+    <footer className="bg-cream text-ink font-jakarta">
+      <div className="max-w-[1100px] mx-auto px-5 sm:px-8 pb-10 flex flex-wrap items-center justify-between gap-4 text-sm text-ink-soft">
+        <span className="font-extrabold text-lg text-ink">rahul<span className="text-brand">.</span></span>
+        <ul className="flex items-center gap-2">
+          {SOCIAL_LINKS.map(({ icon: Icon, href, label }) => (
+            <li key={label}>
               <a
-                key={item}
-                href={`#${item.toLowerCase()}`}
-                className="hover:text-primary-400 transition-colors"
-              >
-                {item}
-              </a>
-            ))}
-          </nav>
-
-          {/* Social */}
-          <div className="flex items-center gap-4">
-            {SOCIAL_LINKS.map(({ icon: Icon, href, label }) => (
-              <a
-                key={label}
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
-                className="p-2 rounded-lg bg-gray-800 hover:bg-primary-500/20 hover:text-primary-400 transition-all duration-200"
+                className="w-10 h-10 rounded-full bg-ink text-white flex items-center justify-center hover:bg-brand hover:text-ink transition-colors"
               >
                 <Icon className="w-4 h-4" />
               </a>
-            ))}
-          </div>
-
-          {/* Divider */}
-          <div className="w-full h-px bg-gray-800" />
-
-          {/* Copyright */}
-          <p className="text-sm flex items-center gap-1.5">
-            Made with <FaHeart className="text-red-500 w-3.5 h-3.5" /> by{' '}
-            <span className="text-white font-medium">Rahul Kumar</span> &copy; {new Date().getFullYear()}
-          </p>
-        </div>
+            </li>
+          ))}
+        </ul>
+        <span>© {new Date().getFullYear()} Rahul Kumar</span>
       </div>
     </footer>
   );

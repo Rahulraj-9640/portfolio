@@ -15,7 +15,8 @@ export default function App({ Component, pageProps }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+      {/* Public pages can pin a theme (e.g. Home.theme = 'light'); admin keeps the toggle */}
+      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem forcedTheme={Component.theme || undefined}>
         <AuthProvider>
           {getLayout(<Component {...pageProps} />)}
           <Toaster

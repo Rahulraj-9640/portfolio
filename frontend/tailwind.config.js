@@ -9,6 +9,10 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // Public site palette (warm orange design)
+        cream: { DEFAULT: '#F6F1E9', card: '#FFFFFF', line: '#E7DFD3', deep: '#EADFCF' },
+        ink:   { DEFAULT: '#1C1917', soft: '#57534E', muted: '#78716C', line: '#44403C' },
+        brand: { DEFAULT: '#FF9F1C', dark: '#C2560A' },
         primary: {
           50:  '#f0f0ff',
           100: '#e0e0ff',
@@ -29,9 +33,12 @@ module.exports = {
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
+        jakarta: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
         mono: ['Fira Code', 'monospace'],
       },
       animation: {
+        'marquee':   'marquee 40s linear infinite',
+        'spin-slow': 'spinSlow 14s linear infinite',
         'fade-in':    'fadeIn 0.6s ease forwards',
         'fade-up':    'fadeUp 0.6s ease forwards',
         'slide-in':   'slideIn 0.5s ease forwards',
@@ -41,6 +48,8 @@ module.exports = {
         'typing':     'typing 3.5s steps(40,end), blink .75s step-end infinite',
       },
       keyframes: {
+        marquee:  { to: { transform: 'translateX(-50%)' } },
+        spinSlow: { to: { transform: 'rotate(360deg)' } },
         fadeIn:   { from: { opacity: '0' }, to: { opacity: '1' } },
         fadeUp:   { from: { opacity: '0', transform: 'translateY(30px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
         slideIn:  { from: { transform: 'translateX(-30px)', opacity: '0' }, to: { transform: 'translateX(0)', opacity: '1' } },

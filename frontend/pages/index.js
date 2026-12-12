@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react';
 import Head from 'next/head';
 import Navbar from '../components/common/Navbar';
 import Footer from '../components/common/Footer';
@@ -6,12 +7,16 @@ import About from '../components/sections/About';
 import Skills from '../components/sections/Skills';
 import Projects from '../components/sections/Projects';
 import Experience from '../components/sections/Experience';
-import Education from '../components/sections/Education';
 import BlogPreview from '../components/sections/BlogPreview';
-import Contact from '../components/sections/Contact';
+import Services from '../components/sections/Services';
+import Contact, { ContactModal } from '../components/sections/Contact';
 import { fetchAbout, fetchSkills, fetchProjects, fetchExperience, fetchEducation, fetchBlogs } from '../utils/api';
 
 export default function Home({ about, skills, grouped, projects, total, experiences, education, blogs }) {
+  const [talkOpen, setTalkOpen] = useState(false);
+  const openTalk  = useCallback(() => setTalkOpen(true), []);
+  const closeTalk = useCallback(() => setTalkOpen(false), []);
+
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://rahulkumar.dev';
   const metaTitle = about?.seo?.metaTitle || `${about?.name || 'Rahul Kumar'} — ${about?.title || 'Full Stack Developer'}`;
   const metaDesc  = about?.seo?.metaDescription || about?.bio || 'Full Stack Developer specializing in React, Node.js, and MongoDB.';
@@ -66,21 +71,27 @@ export default function Home({ about, skills, grouped, projects, total, experien
         />
       </Head>
 
-      <Navbar />
-      <main>
-        <Hero        about={about} />
-        <About       about={about} />
-        <Skills      skills={skills} grouped={grouped} />
-        <Projects    projects={projects} total={total} />
-        <Experience  experiences={experiences} />
-        <Education   education={education} />
-        <BlogPreview blogs={blogs} />
-        <Contact     about={about} />
-      </main>
-      <Footer />
+      <div className="bg-cream text-ink font-jakarta min-h-screen overflow-x-clip">
+        <Navbar onHome onTalk={openTalk} />
+        <main>
+          <Hero        about={about} skills={skills} education={education} />
+          <Skills      skills={skills} />
+          <Services />
+          <Projects    projects={projects} />
+          <Experience  experiences={experiences} />
+          <About       about={about} education={education} />
+          <BlogPreview blogs={blogs} />
+          <Contact     about={about} onTalk={openTalk} />
+        </main>
+        <Footer />
+        <ContactModal open={talkOpen} onClose={closeTalk} />
+      </div>
     </>
   );
 }
+
+// The public site is designed for the light (cream) look; admin pages keep their own theme toggle.
+Home.theme = 'light';
 
 export async function getServerSideProps() {
   try {
