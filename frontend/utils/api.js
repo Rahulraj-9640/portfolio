@@ -79,4 +79,10 @@ export const adminUploadImage    = (formData)    => api.post('/upload/image', fo
   headers: { 'Content-Type': 'multipart/form-data' },
 }).then(r => r.data);
 
+export const adminUploadResume   = (formData, onProgress) => api.post('/upload/resume', formData, {
+  headers: { 'Content-Type': 'multipart/form-data' },
+  onUploadProgress: (e) => onProgress?.(e.total ? Math.round((e.loaded / e.total) * 100) : 0),
+}).then(r => r.data);
+export const adminDeleteResume   = ()            => api.delete('/upload/resume').then(r => r.data);
+
 export default api;

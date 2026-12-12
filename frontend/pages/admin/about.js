@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { HiSave, HiUser, HiLink, HiPhotograph } from 'react-icons/hi';
+import { HiSave, HiUser, HiLink, HiPhotograph, HiUpload, HiDocumentText, HiExternalLink, HiTrash } from 'react-icons/hi';
 import { FaGithub, FaLinkedin, FaTwitter } from 'react-icons/fa';
 import AdminLayout from '../../components/admin/AdminLayout';
-import { fetchAbout, adminUpdateAbout } from '../../utils/api';
+import { fetchAbout, adminUpdateAbout, adminUploadResume, adminDeleteResume } from '../../utils/api';
 
 export default function AdminAbout() {
   const qc = useQueryClient();
@@ -51,6 +51,49 @@ export default function AdminAbout() {
   }, [about]);
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+
+  // ─── Resume upload (PDF -> Cloudinary raw, saved to About right away) ───
+  const resumeInput = useRef(null);
+  const [resumeBusy, setResumeBusy] = useState(false);
+  const [resumeProgress, setResumeProgress] = useState(0);
+
+  const onResumePick = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.type !== 'application/pdf') return toast.error('Please choose a PDF file');
+    if (file.size > 10 * 1024 * 1024) return toast.error('PDF must be 10 MB or smaller');
+
+    const fd = new FormData();
+    fd.append('resume', file);
+    setResumeBusy(true);
+    setResumeProgress(0);
+    try {
+      const res = await adminUploadResume(fd, setResumeProgress);
+      set('resumeUrl', res.url);
+      qc.invalidateQueries(['about']);
+      toast.success('Resume uploaded and live on the site ✅');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Resume upload failed');
+    } finally {
+      setResumeBusy(false);
+    }
+  };
+
+  const onResumeRemove = async () => {
+    if (!window.confirm('Remove the resume? The Résumé button will disappear from the site.')) return;
+    setResumeBusy(true);
+    try {
+      await adminDeleteResume();
+      set('resumeUrl', '');
+      qc.invalidateQueries(['about']);
+      toast.success('Resume removed');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not remove resume');
+    } finally {
+      setResumeBusy(false);
+    }
+  };
   const setSocial = (k, v) => setForm(f => ({ ...f, social: { ...f.social, [k]: v } }));
   const setSeo = (k, v) => setForm(f => ({ ...f, seo: { ...f.seo, [k]: v } }));
 
@@ -149,9 +192,41 @@ export default function AdminAbout() {
             )}
           </div>
           <div>
-            <label className={labelCls}>Resume PDF URL (Cloudinary)</label>
-            <input value={form.resumeUrl} onChange={e => set('resumeUrl', e.target.value)} placeholder="https://res.cloudinary.com/..." className={inputCls} />
-            <p className="text-xs text-gray-600 mt-1">This enables the "Download Resume" button on the portfolio</p>
+            <label className={labelCls}>Resume (PDF)</label>
+            <input ref={resumeInput} type="file" accept="application/pdf,.pdf" onChange={onResumePick} className="hidden" />
+            <div className="flex flex-wrap items-center gap-3 p-4 rounded-xl bg-gray-800 border border-gray-700">
+              <HiDocumentText className={`w-8 h-8 shrink-0 ${form.resumeUrl ? 'text-primary-400' : 'text-gray-600'}`} />
+              <div className="flex-1 min-w-[160px]">
+                <p className="text-sm font-medium text-white">
+                  {resumeBusy ? `Uploading… ${resumeProgress}%` : form.resumeUrl ? decodeURIComponent(form.resumeUrl.split('/').pop()) : 'No resume uploaded'}
+                </p>
+                <p className="text-xs text-gray-500">PDF only, up to 10 MB. Uploading replaces the old one.</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={() => resumeInput.current?.click()} disabled={resumeBusy}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold disabled:opacity-60">
+                  <HiUpload className="w-4 h-4" /> {form.resumeUrl ? 'Replace PDF' : 'Upload PDF'}
+                </button>
+                {form.resumeUrl && (
+                  <>
+                    <a href={form.resumeUrl} target="_blank" rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-gray-600 text-gray-200 hover:border-gray-400 text-sm font-semibold">
+                      <HiExternalLink className="w-4 h-4" /> View
+                    </a>
+                    <button type="button" onClick={onResumeRemove} disabled={resumeBusy}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-red-900 text-red-400 hover:bg-red-950 text-sm font-semibold disabled:opacity-60">
+                      <HiTrash className="w-4 h-4" /> Remove
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+            {resumeBusy && (
+              <div className="mt-2 h-1.5 rounded-full bg-gray-800 overflow-hidden">
+                <div className="h-full bg-primary-500 transition-all" style={{ width: `${resumeProgress}%` }} />
+              </div>
+            )}
+            <p className="text-xs text-gray-600 mt-1.5">Saved instantly; the Résumé button shows on the portfolio as soon as a PDF is uploaded.</p>
           </div>
         </div>
 
