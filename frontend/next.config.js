@@ -4,6 +4,12 @@ const nextConfig = {
   images: {
     domains: ['res.cloudinary.com', 'avatars.githubusercontent.com', 'via.placeholder.com'],
   },
+  async rewrites() {
+    return [
+      { source: '/sitemap.xml', destination: '/api/sitemap' },
+      { source: '/robots.txt', destination: '/api/robots' },
+    ];
+  },
   env: {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
