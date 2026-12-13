@@ -26,6 +26,7 @@ export default function Home({ about, skills, grouped, projects, total, experien
         <meta name="author"               content={about?.name || 'Rahul Kumar'} />
         <meta name="viewport"             content="width=device-width, initial-scale=1" />
         <meta name="robots"               content="index, follow" />
+        <meta name="google-site-verification" content="20Ds6VpYZn59W93_l3UU7V2zoPknpo46RR9rqUL5V2Q" />
         <link rel="canonical"             href={siteUrl} />
 
         {/* Open Graph */}
