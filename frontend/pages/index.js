@@ -30,7 +30,7 @@ export default function Home({ about, skills, grouped, projects, total, experien
         <meta name="keywords"             content={(about?.seo?.keywords || ['Full Stack Developer', 'React', 'Node.js']).join(', ')} />
         <meta name="author"               content={about?.name || 'Rahul Kumar'} />
         <meta name="viewport"             content="width=device-width, initial-scale=1" />
-        <meta name="robots"               content="index, follow" />
+        <meta name="robots"               content="noindex, follow" />
         <link rel="canonical"             href={siteUrl} />
 
         {/* Open Graph */}
