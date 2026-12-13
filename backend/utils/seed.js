@@ -140,7 +140,7 @@ const seed = async () => {
       order: 6,
     },
   ];
-  await Project.insertMany(projects);
+  await Project.create(projects); // create() runs the pre('save') slug hook; insertMany() does not
 
   // Experience
   await Experience.insertMany([
